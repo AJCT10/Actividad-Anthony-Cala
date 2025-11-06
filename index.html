@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Café Andino S.A.S.</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background-color: #f8f5f2;
+      color: #333;
+      padding: 30px;
+      max-width: 900px;
+      margin: auto;
+    }
+    h1 {
+      text-align: center;
+      color: #5a3825;
+    }
+    h2 {
+      color: #6b3e27;
+      margin-top: 30px;
+      border-bottom: 2px solid #d3a17b;
+      padding-bottom: 5px;
+    }
+    button {
+      display: block;
+      margin: 20px auto;
+      padding: 12px 25px;
+      background-color: #5a3825;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #7b5035;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background-color: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #d3a17b;
+      color: #fff;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    .resumen {
+      background-color: #f3ece7;
+      border: 1px solid #d3a17b;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 25px;
+    }
+    .resumen strong {
+      color: #5a3825;
+    }
+  </style>
+</head>
+<body>
+  <h1> Café Andino S.A.S.</h1>
+  <p style="text-align:center;">Registro y evaluación de lotes de distintos tipos de café tostado.</p>
+  <button onclick="registrarProduccion()">Iniciar Registro</button>
+
+  <div id="reporte"></div>
+
+  <script>
+    function registrarProduccion() {
+      const supervisor = prompt("Ingrese el nombre del supervisor:");
+      if (!supervisor) return alert("Operación cancelada.");
+
+      const tiposCafe = {
+        1: { nombre: "Café Suave Tradicional", costo: 8000 },
+        2: { nombre: "Café Intenso", costo: 9000 },
+        3: { nombre: "Café Exportación", costo: 12000 },
+        4: { nombre: "Café Orgánico", costo: 13500 },
+        5: { nombre: "Café Premium Especial", costo: 15000 }
+      };
+
+      let lotes = [];
+
+      do {
+       
+        let tipo = parseInt(prompt(
+          "Seleccione el tipo de café procesado (1-5):\n" +
+          "1. Café Suave Tradicional\n" +
+          "2. Café Intenso\n" +
+          "3. Café Exportación\n" +
+          "4. Café Orgánico\n" +
+          "5. Café Premium Especial"
+        ));
+        if (!tiposCafe[tipo]) {
+          alert("Tipo de café no válido. Intente de nuevo.");
+          continue;
+        }
+
+      
+        let kilos = parseFloat(prompt("Ingrese los kilos procesados del lote:"));
+        if (isNaN(kilos) || kilos <= 0) {
+          alert("Debe ingresar una cantidad válida.");
+          continue;
+        }
+
+        let defecto = parseFloat(prompt("Ingrese el porcentaje defectuoso del lote (%):"));
+        if (isNaN(defecto) || defecto < 0) {
+          alert("Debe ingresar un valor válido.");
+          continue;
+        }
+
+
+        let calidad = "";
+        if (defecto < 2) calidad = "Calidad excelente";
+        else if (defecto < 5) calidad = "Buena calidad";
+        else if (defecto < 8) calidad = "Aceptable";
+        else if (defecto < 10) calidad = "Deficiente";
+        else calidad = "Rechazado";
+
+
+        lotes.push({
+          tipo: tiposCafe[tipo].nombre,
+          costo: tiposCafe[tipo].costo,
+          kilos,
+          defecto,
+          calidad
+        });
+
+      } while (confirm("¿Desea ingresar otro tipo de café?"));
+
+      if (lotes.length === 0) {
+        alert("No se registraron lotes.");
+        return;
+      }
+
+
+      let totalKilos = 0;
+      let totalDefectuosos = 0;
+      let costoTotal = 0;
+
+      let tabla = `
+        <h2>Reporte de Producción</h2>
+        <p><strong>Supervisor:</strong> ${supervisor}</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tipo de Café</th>
+              <th>Kilos Procesados</th>
+              <th>% Defectuoso</th>
+              <th>Clasificación</th>
+              <th>Costo/Kg</th>
+              <th>Costo Total Lote</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      for (let i = 0; i < lotes.length; i++) {
+        const lote = lotes[i];
+        const kilosDefectuosos = lote.kilos * (lote.defecto / 100);
+        const costoLote = lote.kilos * lote.costo;
+        totalKilos += lote.kilos;
+        totalDefectuosos += kilosDefectuosos;
+        costoTotal += costoLote;
+
+        tabla += `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${lote.tipo}</td>
+            <td>${lote.kilos.toFixed(2)}</td>
+            <td>${lote.defecto.toFixed(2)}%</td>
+            <td>${lote.calidad}</td>
+            <td>$${lote.costo.toLocaleString()}</td>
+            <td>$${costoLote.toLocaleString()}</td>
+          </tr>
+        `;
+      }
+
+      tabla += `</tbody></table>`;
+
+
+      let porcentajeTotalDefectuoso = (totalDefectuosos / totalKilos) * 100;
+
+      let resumen = `
+        <div class="resumen">
+          <h2>Resumen General</h2>
+          <p><strong>Total de lotes registrados:</strong> ${lotes.length}</p>
+          <p><strong>Total kilos procesados:</strong> ${totalKilos.toFixed(2)} kg</p>
+          <p><strong>Total kilos defectuosos:</strong> ${totalDefectuosos.toFixed(2)} kg</p>
+          <p><strong>Porcentaje total defectuoso:</strong> ${porcentajeTotalDefectuoso.toFixed(2)}%</p>
+          <p><strong>Costo total de producción:</strong> $${costoTotal.toLocaleString()}</p>
+        </div>
+      `;
+
+      document.getElementById("reporte").innerHTML = tabla + resumen;
+    }
+  </script>
+</body>
+</html>
